@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Smart Wearable Health Monitoring System</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: linear-gradient(to right, #ffb6c1, #ffc0cb);
+        }
+
+        /* LOGIN PAGE */
+        .login-page {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .login-box {
+            background: white;
+            padding: 30px;
+            width: 320px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+        }
+
+        input {
+            width: 100%;
+            padding: 10px;
+            margin: 8px 0;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+        }
+
+        button {
+            width: 100%;
+            padding: 10px;
+            margin-top: 10px;
+            border: none;
+            border-radius: 10px;
+            background: #ff69b4;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #ff1493;
+        }
+
+        /* DASHBOARD */
+        .dashboard {
+            display: none;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .input-box {
+            background: white;
+            width: 350px;
+            margin: auto;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 8px 15px rgba(0,0,0,0.2);
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .card {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 8px 15px rgba(0,0,0,0.2);
+            text-align: left;
+        }
+
+        .label {
+            font-weight: bold;
+            margin-top: 10px;
+        }
+
+        .normal { color: green; font-weight: bold; }
+        .mild { color: orange; font-weight: bold; }
+        .high { color: red; font-weight: bold; }
+    </style>
+</head>
+
+<body>
+
+<!-- LOGIN PAGE -->
+<div class="login-page" id="loginPage">
+    <div class="login-box">
+        <h2>Health Monitor Login</h2>
+        <input type="text" id="name" placeholder="Enter Name">
+        <input type="password" id="password" placeholder="Enter Password">
+        <button onclick="login()">Login</button>
+    </div>
+</div>
+
+<!-- DASHBOARD -->
+<div class="dashboard" id="dashboard">
+    <h1>Welcome <span id="username"></span></h1>
+    <p>Observer enters values → System predicts risk</p>
+
+    <div class="input-box">
+        <input type="time" id="time">
+        <input type="text" id="bp" placeholder="Blood Pressure (e.g. 120/80)">
+        <input type="number" id="hb" placeholder="Heartbeat (BPM)">
+        <button onclick="addRecord()">Add Record</button>
+    </div>
+
+    <div class="grid" id="records"></div>
+</div>
+
+<script>
+let recordCount = 0;
+
+function login() {
+    let name = document.getElementById("name").value;
+    let password = document.getElementById("password").value;
+
+    if (name && password) {
+        document.getElementById("loginPage").style.display = "none";
+        document.getElementById("dashboard").style.display = "block";
+        document.getElementById("username").innerText = name;
+    } else {
+        alert("Please enter login details");
+    }
+}
+
+function addRecord() {
+
+    let time = document.getElementById("time").value;
+    let bp = document.getElementById("bp").value;
+    let hb = parseInt(document.getElementById("hb").value);
+
+    if (!time || !bp || !hb) {
+        alert("Please enter all values");
+        return;
+    }
+
+    let parts = bp.split("/");
+    let systolic = parseInt(parts[0]);
+    let diastolic = parseInt(parts[1]);
+
+    let status = "";
+    let className = "";
+
+    if (systolic < 120 && diastolic < 80 && hb >= 60 && hb <= 100) {
+        status = "Normal";
+        className = "normal";
+    }
+    else if ((systolic >= 120 && systolic <= 139) || (hb > 100 && hb <= 110)) {
+        status = "Mild Risk - Monitor Closely";
+        className = "mild";
+    }
+    else {
+        status = "High Risk - Consult Doctor";
+        className = "high";
+    }
+
+    recordCount++;
+
+    let card = `
+        <div class="card">
+            <h3>Record ${recordCount}</h3>
+            <div class="label">Time:</div>
+            ${time}
+            <div class="label">Blood Pressure:</div>
+            ${bp}
+            <div class="label">Heartbeat:</div>
+            ${hb} BPM
+            <div class="label">Status:</div>
+            <span class="${className}">${status}</span>
+        </div>
+    `;
+
+    document.getElementById("records").innerHTML += card;
+
+    document.getElementById("time").value = "";
+    document.getElementById("bp").value = "";
+    document.getElementById("hb").value = "";
+}
+</script>
+
+</body>
+</html>
